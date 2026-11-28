@@ -1,0 +1,5 @@
+# The four agents come from the agents repository as a package (no copied code here).
+cofound-lab-agents @ https://github.com/varazashvilitekla-blip/cofound-lab-agent/archive/refs/heads/main.zip
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart
