@@ -1,100 +1,41 @@
-# CoFound Lab — ვებსაიტი
+# CoFound Lab — Website
 
-> სანამ პარტნიორს აირჩევ, მასთან ერთად იმუშავე.
-> *Work together before you choose a partner.*
+> Work together before you choose a co-founder.
 
-**საიტი:** https://cofound-lab.onrender.com
-(Render-ის უფასო გეგმა: 15 წუთის უმოქმედობის შემდეგ პირველ გახსნას დაახლოებით 1 წუთი სჭირდება)
-**AI აგენტები:** https://github.com/varazashvilitekla-blip/cofound-lab-agent
+**Live:** https://cofound-lab.onrender.com (free plan: first load after 15 min idle takes ~1 min)
+**AI agents:** [cofound-lab-agent](https://github.com/varazashvilitekla-blip/cofound-lab-agent)
 
-BTU · Vibe Coding & AI Agents · საბოლოო პროექტი
+BTU · Vibe Coding & AI Agents · final project.
 
----
+## What it is
 
-## რა არის საიტი
+Founders and team members run a **1–14 day trial project** together before committing. AI designs the project, helps during the work and summarizes anonymous reviews at the end.
 
-CoFound Lab-ზე სტარტაპის დამფუძნებლები და გუნდის წევრები თანადამფუძნებლის არჩევამდე ერთად მუშაობენ **1–14 დღიან საცდელ პროექტზე**. AI ადგენს პროექტს, ეხმარება მუშაობის დროს და ბოლოს აჯამებს ანონიმურ რივიუებს. ასე გადაწყვეტილება ფაქტებს ეყრდნობა და არა მხოლოდ რეზიუმეს.
+**User flow:** sign up → profile from CV → search & invite → chat → AI trial project (both confirm) → board (To do / In progress / Done + AI assistant) → anonymous review → mutual "continue?" decision → profile with stats and reviews.
 
-**მომხმარებლის გზა:**
-1. **რეგისტრაცია და პროფილი.** CV-ს PDF ან ჩასმული ტექსტი (მაგ. LinkedIn), AI ავსებს ველებს, მომხმარებელი ამოწმებს.
-2. **ძებნა.** ფილტრები: მხარე, როლი, საათები, ქალაქი, ენა, დასრულებული საცდელი პროექტი.
-3. **მოწვევა და ჩატი.** ჩატი იხსნება მხოლოდ მოწვევის მიღების შემდეგ.
-4. **საცდელი პროექტი.** AI ადგენს გეგმას; შესაძლებელია „სხვა ვერსიის“ მოთხოვნა; დაფაზე გადის მხოლოდ **ორივეს დადასტურების** შემდეგ.
-5. **პროექტის დაფა.** To do / In progress / Done (ბარათს მხოლოდ მისი პასუხისმგებელი გადაიტანს), შუა გზაზე სტრეს-მომენტი, ქვედა მარჯვენა კუთხეში AI ბურთულა.
-6. **რივიუ და გადაწყვეტილება.** ანონიმური 8 კითხვა და „გააგრძელებდი?“. თუ ორივე „კი“-ს იტყვის, ერთად აგრძელებენ.
-7. **პროფილი.** სტატისტიკა, „როგორ ვმუშაობ“, AI შეჯამება, რივიუები, პროექტები.
+Georgian / English switch included.
 
-**ენა:** ქართული / English გადამრთველი. მომხმარებლის მიერ შეყვანილი ტექსტი (სახელები, პროექტები) არ ითარგმნება.
+## Stack
 
-## სად მუშაობს ოთხი აგენტი
+FastAPI (`server.py`) + plain HTML/CSS/JS (`web/`, no build step). The four agents are installed as a package from the agents repo. Data: Google Sheets. Hosting: Render (Docker).
 
-| აგენტი | გვერდი | დადასტურება |
-|---|---|---|
-| პროფილის ასისტენტი | პროფილის შექმნა (CV → ველები) | პროფილის შენახვა |
-| დავალების დიზაინერი | ჩატი → „საცდელი პროექტი“; დაფა → AI ბურთულა → „გეგმის შეცვლა“ | ორივე მხარის დადასტურება; იდეის შეცვლა |
-| პროექტის ასისტენტი | დაფა → AI ბურთულა → „ასისტენტი“ | იმეილი, ბარათის წაშლა |
-| პროფილის ანალიტიკოსი | რივიუ, გადაწყვეტილება, პროფილი | რივიუს გაგზავნა |
+Security: PBKDF2 password hashing, HMAC-signed tokens, only card owners move cards, projects visible to members only, AI threads private to their author.
 
-აგენტების კოდი, Notebook-ები და აღწერები: [cofound-lab-agent](https://github.com/varazashvilitekla-blip/cofound-lab-agent). ეს რეპო მათ პაკეტად აყენებს (`requirements.txt`).
+## Run
 
----
-
-## არქიტექტურა
-
+```bash
+pip install -r requirements.txt
+uvicorn server:app --port 7860
 ```
-ბრაუზერი: web/ (HTML + CSS + vanilla JS, build-ის გარეშე; i18n.js = ინგლისური ტექსტები)
-        │  REST + Bearer token
-        ▼
-server.py (FastAPI) ── ავტორიზაცია, უფლებები, ფორმები, /api/agent (AI ბურთულა)
-        │
-        ▼
-cofound-lab-agents (პაკეტი აგენტების რეპოდან) ── Groq LLM, Nager.Date, Google Sheets (Apps Script)
-```
+Environment: `GROQ_API_KEY`, `SHEETS_WEBAPP_URL`, `SHEETS_SECRET`, `APP_SECRET` (never commit them). Sheets setup: see the agents repo.
 
-**უსაფრთხოება:**
-- პაროლი ინახება PBKDF2 ჰეშით (200 000 იტერაცია), შესვლა HMAC-ით ხელმოწერილი ტოკენით (14 დღე).
-- რეგისტრაციისას სავალდებულოა სახელი და გვარი (პროექტები და რივიუები სახელს უკავშირდება).
-- ბარათს მხოლოდ მისი პასუხისმგებელი გადაიტანს; AI-ის საუბარი (thread) მხოლოდ მის ავტორს ეკუთვნის; პროექტს მხოლოდ მისი წევრები ხედავენ.
-- სერვერი AI-ის პასუხიდან კირილიცის ასოებს ფილტრავს; დადასტურების/უარის შემდეგ პასუხი ყოველთვის ქართულადაა.
+## Tests
 
-## ფაილები
+26 end-to-end scenarios (auth, permissions, invites, trial project, board, AI assistant, double-blind reviews) pass locally; core flows were also checked on the live site with real Groq and Sheets.
 
-| ფაილი | დანიშნულება |
-|---|---|
-| `server.py` | API (FastAPI): ავტორიზაცია, პროფილი, ძებნა, მოწვევა, ჩატი, პროექტები, რივიუ, AI ბურთულა |
-| `web/index.html`, `web/app.js` | ერთგვერდიანი ინტერფეისი (ყველა გვერდი) |
-| `web/styles.css` | ბრენდის ფერები და განლაგება |
-| `web/i18n.js` | ინგლისური ტექსტები (გასაღები = ქართული ორიგინალი) |
-| `web/fonts/`, `web/img/` | FiraGO ფონტი (OFL), ლოგო |
-| `Dockerfile`, `requirements.txt` | ჰოსტინგი Render-ზე |
+## Limitations
 
-## გაშვება
-
-1. აგენტების რეპოს ინსტრუქციით მოამზადე Google Sheets და Apps Script (`SHEETS_WEBAPP_URL`, `SHEETS_SECRET`).
-2. გარემოს ცვლადები: `GROQ_API_KEY`, `SHEETS_WEBAPP_URL`, `SHEETS_SECRET`, `APP_SECRET` (შემთხვევითი სტრიქონი). GitHub-ზე არასოდეს ატვირთო.
-3. ლოკალურად:
-   ```bash
-   python3 -m venv .venv && source .venv/bin/activate
-   python -m pip install -r requirements.txt
-   uvicorn server:app --port 7860        # http://localhost:7860
-   ```
-4. Render: New Web Service → Public Git Repository → ეს რეპო → Docker → Free → Environment-ში 4 ცვლადი → Deploy. ცვლილების შემდეგ: Manual Deploy → Deploy latest commit. აგენტების რეპოს ცვლილებაც ახალი Deploy-ით შემოდის.
-
-## ტესტები
-
-- **end-to-end (26 სცენარი, ლოკალურად):** რეგისტრაცია, დუბლიკატი ელფოსტა, ერთსიტყვიანი სახელი, არასწორი პაროლი, პროფილის ვალიდაცია, ძებნა, მოწვევა, ჩატი, საცდელი პროექტი, ორმხრივი დადასტურება, ბარათის უფლებები, AI ბურთულა, სხვისი thread-ის დაბლოკვა, რივიუ, double-blind.
-- **ინგლისური ვერსია:** ყველა გვერდი ავტომატურად შემოწმდა; დარჩენილი ქართული მხოლოდ მომხმარებლის ტექსტია.
-- **გაშვებულ საიტზე** ნამდვილი Groq-ით და Sheets-ით: პროფილის შევსება, პროექტის შედგენა, ვადის გადაწევა, „ვის რა ვადა აქვს“, იდეის შეცვლა დადასტურებით და უარით.
-
-## შეზღუდვები
-
-- **Render-ის უფასო გეგმა:** სერვისი 15 წუთის შემდეგ „იძინებს“; AI-ის საუბრის მეხსიერება ამ დროს იკარგება (მონაცემები Sheets-შია და რჩება).
-- **Sheets ბაზა არ არის:** თითო მოთხოვნა 1–3 წამია. რეალურ პროდუქტს Postgres დასჭირდება.
-- **ანონიმურობა:** საიტზე რივიუს ავტორი არავის უჩანს, მაგრამ Sheet-ის მფლობელი ავტორს ხედავს.
-- **თარგმანი:** ახალი ქართული ტექსტი, რომელიც `i18n.js`-ში არ არის, ქართულად დარჩება; აგენტის შიდა შეცდომის ტექსტები ინგლისურ რეჟიმშიც ქართულია.
-- **ანგარიშის წაშლა** ამ ვერსიაში ხელით ხდება.
-
-## წყაროები
-- Render free instances: https://render.com/docs/free
-- FastAPI: https://fastapi.tiangolo.com
-- FiraGO font: https://github.com/bBoxType/FiraGO (SIL OFL 1.1)
+- Render free plan sleeps after 15 min; AI chat memory resets then.
+- Google Sheets is slow and not a real database.
+- The Sheet owner can see review authors.
+- English UI uses a dictionary (`web/i18n.js`); new Georgian text must be added there.
